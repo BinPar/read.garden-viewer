@@ -138,6 +138,10 @@ export interface GlobalState {
    */
   scrollerNode?: HTMLDivElement;
   /**
+   * Scroller content node (its size defines how far the scrollbar can travel)
+   */
+  scrollerContentNode?: HTMLDivElement;
+  /**
    * When scrollbars, next chapter button container
    */
   nextChapterButton?: HTMLButtonElement;

@@ -81,6 +81,7 @@ const createBasicDOMElements = (state: State): void => {
   // #endregion Content Wrapper Siblings
 
   let scrollerNode: HTMLDivElement | undefined;
+  let scrollerContentNode: HTMLDivElement | undefined;
   let nextChapterButton: HTMLButtonElement | undefined;
   let prevChapterButton: HTMLButtonElement | undefined;
 
@@ -88,7 +89,7 @@ const createBasicDOMElements = (state: State): void => {
     scrollerNode = document.createElement('div');
     scrollerNode.classList.add('rg-scroller');
 
-    const scrollerContentNode = document.createElement('div');
+    scrollerContentNode = document.createElement('div');
     scrollerContentNode.classList.add('rg-scroller-content');
     scrollerNode.appendChild(scrollerContentNode);
     readGardenContainerNode.appendChild(scrollerNode);
@@ -132,6 +133,7 @@ const createBasicDOMElements = (state: State): void => {
     containerWidth,
     containerHeight,
     scrollerNode,
+    scrollerContentNode,
     nextChapterButton,
     prevChapterButton,
   });

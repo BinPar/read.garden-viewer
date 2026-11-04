@@ -43,6 +43,25 @@ export const reCalcScrollLimits = (
   instant = false,
 ): void => {
   const scrollLimits = getMinAndMaxScroll(state);
+  // Size the native scroller content to the real scroll range so the scrollbar thumb can travel all
+  // the way to the last page. The viewer drives the scroller in unscaled content coordinates
+  // (scrollLeft = -scroll.current), so the needed scrollable distance is -minScroll; adding the
+  // scroller's own viewport gives the content size (scrollWidth - clientWidth === -minScroll).
+  if (state.scrollerContentNode && state.scrollerNode) {
+    if (state.scrollMode === 'horizontal') {
+      const viewport = state.scrollerNode.clientWidth;
+      state.scrollerContentNode.style.width = `${Math.max(
+        -scrollLimits.minScroll + viewport,
+        viewport,
+      )}px`;
+    } else if (state.scrollMode === 'vertical') {
+      const viewport = state.scrollerNode.clientHeight;
+      state.scrollerContentNode.style.height = `${Math.max(
+        -scrollLimits.minScroll + viewport,
+        viewport,
+      )}px`;
+    }
+  }
   if (scroll.target > scrollLimits.maxScroll) {
     scroll.target = scrollLimits.maxScroll;
     scroll.speed = 0;
