@@ -552,9 +552,38 @@ const scrollController = (
   };
 
   let onWheelStopTimeout: NodeJS.Timeout | null = null;
+  // Scroll position (aligned) at the start of the current wheel gesture, to snap by whole pages.
+  let wheelStartScroll: number | null = null;
 
   const onWheelStop = (): void => {
     onWheelStopTimeout = null;
+    // Wheel snap: page nearest to where the free scroll ended, but at least one page from the start
+    // page in the scroll direction (symmetric both ways, never bounces back).
+    const fixed = state as FixedState;
+    const atFit = !fixed.fitZoom || fixed.zoom <= fixed.fitZoom * 1.02;
+    if (
+      wheelStartScroll !== null &&
+      lastDelta !== 0 &&
+      state.config.fixedSmartScroll &&
+      atFit &&
+      fixed.contentsInfo?.length
+    ) {
+      const positions = fixed.contentsInfo
+        .map((c) => (state.scrollMode === 'vertical' ? c.top : c.left))
+        .sort((a, b) => a - b);
+      const pageIndex = (pos: number): number =>
+        positions.reduce(
+          (best, p, i) => (Math.abs(p - pos) < Math.abs(positions[best] - pos) ? i : best),
+          0,
+        );
+      const start = pageIndex(wheelStartScroll * -1);
+      const index =
+        lastDelta < 0
+          ? Math.max(pageIndex(scroll.target * -1), start + 1)
+          : Math.min(pageIndex(scroll.target * -1), start - 1);
+      scroll.target = positions[Math.min(Math.max(index, 0), positions.length - 1)] * -1;
+    }
+    wheelStartScroll = null;
     scrollInertiaAndLimits(state, scroll, lastDelta, executeTransitions, dispatch, true);
   };
 
@@ -589,6 +618,10 @@ const scrollController = (
       }
       ev.preventDefault();
     } else if (!mouseDown) {
+      // First event of a wheel gesture: remember the aligned start position for the page snap.
+      if (!onWheelStopTimeout) {
+        wheelStartScroll = scroll.target;
+      }
       if (!state.dragging) {
         updateState({
           dragging: true,
@@ -643,6 +676,15 @@ const scrollController = (
   };
 
   const onScroll = (ev: Event): void => {
+    const scrollerPosition =
+      state.scrollMode === 'vertical'
+        ? state.scrollerNode!.scrollTop
+        : state.scrollerNode!.scrollLeft;
+    // Ignore scroll events caused by our own programmatic sync (from applyCSSProps). Only genuine
+    // user scrolls (dragging the scrollbar) move the scroller away from the value we last set
+    if (Math.abs(scrollerPosition - state.scrollerSync) < 2) {
+      return;
+    }
     if (state.scrollMode === 'horizontal') {
       lastDelta = (-1 * state.scrollerNode!.scrollLeft - scroll.current) * 0.1;
     } else {

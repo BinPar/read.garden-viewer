@@ -140,7 +140,7 @@ div#rg-viewer {
 }
 
 .rg-horizontal-scroll .rg-scroller {
-  height: 15px;
+  height: 20px;
   bottom: 0;
   left: calc(var(--scroller-left) - var(--safe-area-read-left));
   right: 0;
@@ -148,7 +148,7 @@ div#rg-viewer {
   overflow-x: scroll;
 }
 .rg-horizontal-scroll .rg-scroller-content {
-  height: 15px;
+  height: 20px;
 }
 
 .rg-flow-layout.rg-horizontal-scroll .rg-scroller-content {
@@ -161,7 +161,7 @@ div#rg-viewer {
 
 .rg-vertical-scroll .rg-scroller {
   right: 0;
-  width: 15px;
+  width: 20px;
   top: 0;
   bottom: 0;
   overflow-x: hidden;
@@ -171,6 +171,28 @@ div#rg-viewer {
 .rg-vertical-scroll .rg-scroller-content {
   width: 15px;
   height: calc(var(--scroll-height) + var(--padding-top) + var(--padding-bottom));
+}
+
+.rg-scrollbar-top.rg-horizontal-scroll .rg-scroller {
+  top: 0;
+  bottom: auto;
+  left: 0;
+}
+
+.rg-scrollbar-bottom.rg-horizontal-scroll .rg-scroller {
+  top: auto;
+  bottom: 0;
+  left: 0;
+}
+
+.rg-scrollbar-left.rg-vertical-scroll .rg-scroller {
+  left: 0;
+  right: auto;
+}
+
+.rg-scrollbar-right.rg-vertical-scroll .rg-scroller {
+  left: auto;
+  right: 0;
 }
 
 .rg-fixed-layout.rg-vertical-scroll .rg-scroller-content {

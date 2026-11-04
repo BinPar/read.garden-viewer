@@ -96,6 +96,12 @@ const animationController = (state: State, dispatch: DispatchAPIAction): void =>
             : '0',
         );
       }
+      // Remember the position we just set, so onScroll can ignore this programmatic update and only
+      // react to genuine user scrolls (e.g. dragging the scrollbar).
+      state.scrollerSync =
+        state.scrollMode === 'vertical'
+          ? state.scrollerNode.scrollTop
+          : state.scrollerNode.scrollLeft;
       window.requestAnimationFrame(() => {
         if (state.updatingScroller) {
           updateState({ updatingScroller: false });

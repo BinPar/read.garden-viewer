@@ -69,6 +69,11 @@ export interface GlobalState {
    */
   updatingScroller: boolean;
   /**
+   * Last scroller position (scrollLeft/scrollTop) we set programmatically, to let the scroll handler
+   * ignore its own programmatic updates (only react to genuine user scrolls on the scrollbar).
+   */
+  scrollerSync: number;
+  /**
    * True when scroll is being updated manually
    */
   preventUpdateScroll: boolean;

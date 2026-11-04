@@ -79,15 +79,18 @@ const scrollInertiaAndLimits = (
       fixedState.contentsInfo.length
     ) {
       const targetPosition = scroll.target * -1;
-      let nearest: number | null = null;
+      let target: number | null = null;
       fixedState.contentsInfo.forEach((content) => {
         const position = state.scrollMode === 'vertical' ? content.top : content.left;
-        if (nearest === null || Math.abs(position - targetPosition) < Math.abs(nearest - targetPosition)) {
-          nearest = position;
+        if (
+          target === null ||
+          Math.abs(position - targetPosition) < Math.abs(target - targetPosition)
+        ) {
+          target = position;
         }
       });
-      if (nearest !== null) {
-        scroll.target = nearest * -1;
+      if (target !== null) {
+        scroll.target = target * -1;
       }
     }
     min = scrollLimits.maxScroll * -1;
