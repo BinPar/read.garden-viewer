@@ -718,7 +718,13 @@ const scrollController = (
         scroll.target = -1 * state.scrollerNode!.scrollTop;
         scroll.current = scroll.target;
       }
-      executeTransitions(mouseDown);
+      // Move the content to the scrollbar position immediately (instant). Without this, when the
+      // thumb position already equals the current scroll and nothing is animating,
+      // executeTransitions is a no-op, so the thumb moves but the page does not — the "stuck/jittery"
+      // dragging. We also load the pages around the new position with avoidUpdate=true, so this does
+      // NOT change contentSlug (which would snap scroll back to a page boundary and fight the drag).
+      executeTransitions(true);
+      recalculateCurrentPage(state, scroll.current, true);
     }
   };
 
