@@ -38,15 +38,18 @@ import navigateToPreviousChapter from '../actions/navigateToPreviousChapter';
 import navigateToNextChapter from '../actions/navigateToNextChapter';
 import getSelectionRangeFromSelection from '../../utils/getSelectionRangeFromSelection';
 
-export const reCalcScrollLimits = (
+/**
+ * Sizes the native scroller content to the real scroll range so the scrollbar thumb can travel all
+ * the way to the last page. The viewer drives the scroller in unscaled content coordinates
+ * (scrollLeft = -scroll.current), so the needed scrollable distance is -minScroll; adding the
+ * scroller's own viewport gives the content size (scrollWidth - clientWidth === -minScroll).
+ * It depends on the scroller viewport, so it must run again whenever the scroller is resized (e.g.
+ * when the side panel opens and the scrollbar is shifted to its right).
+ */
+export const syncScrollerContentSize = (
   state: (GlobalState & FixedState & ScrolledState) | (GlobalState & FixedState & PaginatedState),
-  instant = false,
+  scrollLimits = getMinAndMaxScroll(state),
 ): void => {
-  const scrollLimits = getMinAndMaxScroll(state);
-  // Size the native scroller content to the real scroll range so the scrollbar thumb can travel all
-  // the way to the last page. The viewer drives the scroller in unscaled content coordinates
-  // (scrollLeft = -scroll.current), so the needed scrollable distance is -minScroll; adding the
-  // scroller's own viewport gives the content size (scrollWidth - clientWidth === -minScroll).
   if (state.scrollerContentNode && state.scrollerNode) {
     if (state.scrollMode === 'horizontal') {
       const viewport = state.scrollerNode.clientWidth;
@@ -62,6 +65,14 @@ export const reCalcScrollLimits = (
       )}px`;
     }
   }
+};
+
+export const reCalcScrollLimits = (
+  state: (GlobalState & FixedState & ScrolledState) | (GlobalState & FixedState & PaginatedState),
+  instant = false,
+): void => {
+  const scrollLimits = getMinAndMaxScroll(state);
+  syncScrollerContentSize(state, scrollLimits);
   if (scroll.target > scrollLimits.maxScroll) {
     scroll.target = scrollLimits.maxScroll;
     scroll.speed = 0;
@@ -763,6 +774,24 @@ const scrollController = (
   state.readGardenContainerNode?.addEventListener('touchstart', onDragStart);
   if (state.scrollerNode) {
     state.scrollerNode.addEventListener('scroll', onScroll);
+    if (typeof ResizeObserver !== 'undefined') {
+      // The scroller viewport changes when the side panel opens/closes (its left follows the viewer
+      // margin), so the content size must be recalculated or the thumb/page mapping drifts
+      const { scrollerNode } = state;
+      const scrollerResizeObserver = new ResizeObserver(() => {
+        if (state.unmounted || !scrollerNode.isConnected) {
+          scrollerResizeObserver.disconnect();
+          return;
+        }
+        // Only the content size changes: scrollLeft/scrollTop keep mapping to -scroll.current
+        if (state.layout === LayoutTypes.Fixed && state.wrapperReady) {
+          syncScrollerContentSize(
+            state as GlobalState & FixedState & (ScrolledState | PaginatedState),
+          );
+        }
+      });
+      scrollerResizeObserver.observe(scrollerNode);
+    }
   }
   if (state.nextChapterButton) {
     state.nextChapterButton.addEventListener('click', onNextChapter);
