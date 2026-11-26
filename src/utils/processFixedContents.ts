@@ -74,13 +74,12 @@ const processFixedContents = async (
     if (separatorColor) {
       // The gap for each boundary equals its filete width, so the filete fills it
       // completely (no empty space) with a thicker line on leaf changes (every two pages).
+      // Both axes are reserved (like the regular gap) because changing the scroll mode does not
+      // process the contents again: it only switches between page left/top positions.
       if (i < l - 1) {
         const boundaryWidth = boundarySeparatorWidth(info[i + 1].order);
-        if (state.scrollMode === 'horizontal') {
-          totalWidth += boundaryWidth;
-        } else {
-          totalHeight += boundaryWidth;
-        }
+        totalWidth += boundaryWidth;
+        totalHeight += boundaryWidth;
       }
     } else if (gapMode !== GapMode.None) {
       totalHeight += gapSize;
@@ -160,30 +159,35 @@ const processFixedContents = async (
   setCSSProperty('max-width', `${maxWidth}px`);
   setCSSProperty('max-height', `${maxHeight}px`);
 
-  // Draw the page separator (filete) centered in the gap between consecutive pages
+  // Draw the page separator (filete) centered in the gap between consecutive pages. Separators for
+  // both scroll modes are drawn and CSS only shows the ones of the current mode, so the filete
+  // stays visible after switching between horizontal and vertical without reprocessing contents.
   const separators: HTMLDivElement[] = [];
   if (separatorColor) {
     for (let i = 0, l = contentsInfo.length - 1; i < l; i++) {
       const current = contentsInfo[i];
       const next = contentsInfo[i + 1];
       const width = boundarySeparatorWidth(next.order);
-      const separator = document.createElement('div');
-      separator.classList.add('rg-page-separator');
-      separator.style.background = separatorColor;
-      if (state.scrollMode === 'horizontal') {
-        const centerX = (current.left + current.width + next.left) / 2;
-        separator.style.left = `${centerX - width / 2}px`;
-        separator.style.top = '0px';
-        separator.style.width = `${width}px`;
-        separator.style.height = `${maxHeight}px`;
-      } else {
-        const centerY = (current.top + current.height + next.top) / 2;
-        separator.style.top = `${centerY - width / 2}px`;
-        separator.style.left = '0px';
-        separator.style.height = `${width}px`;
-        separator.style.width = `${maxWidth}px`;
-      }
-      separators.push(separator);
+
+      const horizontalSeparator = document.createElement('div');
+      horizontalSeparator.classList.add('rg-page-separator', 'rg-page-separator-horizontal');
+      horizontalSeparator.style.background = separatorColor;
+      const centerX = (current.left + current.width + next.left) / 2;
+      horizontalSeparator.style.left = `${centerX - width / 2}px`;
+      horizontalSeparator.style.top = '0px';
+      horizontalSeparator.style.width = `${width}px`;
+      horizontalSeparator.style.height = `${maxHeight}px`;
+      separators.push(horizontalSeparator);
+
+      const verticalSeparator = document.createElement('div');
+      verticalSeparator.classList.add('rg-page-separator', 'rg-page-separator-vertical');
+      verticalSeparator.style.background = separatorColor;
+      const centerY = (current.top + current.height + next.top) / 2;
+      verticalSeparator.style.top = `${centerY - width / 2}px`;
+      verticalSeparator.style.left = '0px';
+      verticalSeparator.style.height = `${width}px`;
+      verticalSeparator.style.width = `${maxWidth}px`;
+      separators.push(verticalSeparator);
     }
   }
 
