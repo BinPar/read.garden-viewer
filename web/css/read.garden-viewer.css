@@ -401,6 +401,11 @@ div.rg-content-wrapper #rg-content-placeholder > div a {
   user-select: none !important;
 }
 
+div#rg-viewer,
+div#rg-viewer * {
+  -webkit-tap-highlight-color: transparent;
+}
+
 div.rg-content-wrapper #rg-content-placeholder > div {
   user-select: var(--user-select);
   -webkit-user-select: var(--user-select);
