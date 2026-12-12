@@ -284,6 +284,13 @@ export interface RequiredConfig {
    */
   contentSlug: string;
   /**
+   * CloudFront signature as query string (`Key-Pair-Id=...&Policy=...&Signature=...`).
+   * When set, it is added to the CDN URLs the viewer loads (content images,
+   * stylesheets and their url() references) instead of relying on signed
+   * cookies, which iOS 27+ no longer sends from the mobile app WebView.
+   */
+  signedQuery?: string;
+  /**
    * Initial font family
    */
   initialFontFamily: string;
