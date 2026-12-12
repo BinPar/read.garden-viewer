@@ -85,6 +85,10 @@ const getWordSelection = (
         }
       }
     }
+    if (!res) {
+      // Do not leave behind the native selection used to look for the word
+      selection.removeAllRanges();
+    }
   }
   return res;
 };

@@ -321,6 +321,12 @@ const scrollController = (
       mobileSelectionTimeout = null;
     }
 
+    if (!currentSelection) {
+      // A tap (no text selection gesture) must not leave the native selection used to detect the
+      // word under the finger: WebKit paints it (even the whole viewer) once user-select is back
+      clearNativeSelection();
+    }
+
     if (mouseDown) {
       mouseDown = false;
       let inertialDelta = lastDelta;
