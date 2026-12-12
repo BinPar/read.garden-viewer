@@ -206,6 +206,14 @@ export interface MovePrev extends Action {
   type: 'movePrev';
 }
 
+/**
+ * Renews the CloudFront signature used for CDN URLs (see `signedQuery` config)
+ */
+export interface SetSignedQuery extends Action {
+  type: 'setSignedQuery';
+  signedQuery: string;
+}
+
 export interface SetLinkProps extends Action {
   type: 'setLinkProps';
   link: string;
@@ -239,4 +247,5 @@ export type GlobalActions =
   | SetHighlighterColor
   | MoveNext
   | MovePrev
-  | SetLinkProps;
+  | SetLinkProps
+  | SetSignedQuery;

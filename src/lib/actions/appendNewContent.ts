@@ -20,6 +20,7 @@ import { highlightTerms, clean } from '../../utils/highlights/search';
 import handleAnchors from '../../utils/handleAnchors';
 import checkSvgImagesHeight from '../../utils/checkSvgImagesHeight';
 import { applyFixedPageWatermark } from '../../utils/watermark';
+import { getLoadableCssUrl, getOrigin, signHtmlUrls } from '../../utils/signedUrl';
 
 /**
  * Appends new content to viewer
@@ -47,6 +48,13 @@ const appendNewContent: ActionDispatcher<AppendNewContent> = async ({ state, act
     }
   }
   updateState({ cssLoaded: false });
+  // CDN URLs (images, stylesheets) must carry the CloudFront signature when
+  // cookies cannot be used (mobile app on iOS 27+)
+  const htmlContent = signHtmlUrls(
+    action.htmlContent,
+    action.cssURL ? getOrigin(action.cssURL) : undefined,
+  );
+  const cssURL = action.cssURL ? await getLoadableCssUrl(action.cssURL) : action.cssURL;
   return new Promise<Partial<State>>((resolve): void => {
     const { contentPlaceholderNode, dynamicStyleNode, config } = state;
 
@@ -58,7 +66,7 @@ const appendNewContent: ActionDispatcher<AppendNewContent> = async ({ state, act
         clearUserHighlights(state);
 
         if (contentPlaceholderNode) {
-          contentPlaceholderNode.innerHTML = action.htmlContent;
+          contentPlaceholderNode.innerHTML = htmlContent;
           contentPlaceholderNode.dataset.highlighted = '';
 
           window.requestAnimationFrame(() => {
@@ -149,7 +157,7 @@ const appendNewContent: ActionDispatcher<AppendNewContent> = async ({ state, act
                     console.error('Error checking images', stack || message);
                   });
               };
-              if (!action.cssURL || action.cssURL === dynamicStyleNode!.href) {
+              if (!cssURL || cssURL === dynamicStyleNode!.href) {
                 replace = false;
                 onStylesLoad();
                 return;
@@ -161,7 +169,7 @@ const appendNewContent: ActionDispatcher<AppendNewContent> = async ({ state, act
               dynamicStyleNode!.removeEventListener('load', onStylesLoad);
               dynamicStyleNode!.removeEventListener('error', onStylesLoad);
               dynamicStyleNode!.replaceWith(newLink);
-              newLink.href = action.cssURL;
+              newLink.href = cssURL;
             });
           });
         }
@@ -178,7 +186,7 @@ const appendNewContent: ActionDispatcher<AppendNewContent> = async ({ state, act
       content.html = action.htmlContent;
       content.cssURL = action.cssURL;
       container.classList.add('rg-loading');
-      container.innerHTML = action.htmlContent;
+      container.innerHTML = htmlContent;
       // Re-inject the watermark: innerHTML above wiped any previous one.
       applyFixedPageWatermark(container, config);
 
@@ -225,11 +233,11 @@ const appendNewContent: ActionDispatcher<AppendNewContent> = async ({ state, act
             checkStatus();
           }, 0);
         };
-        if (!action.cssURL) {
+        if (!cssURL) {
           checkFonts();
           return;
         }
-        handleFlowCssAndLoad(action.cssURL, checkFonts);
+        handleFlowCssAndLoad(cssURL, checkFonts);
       }, 0);
     }
   });

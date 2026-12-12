@@ -5,6 +5,7 @@ import { getState } from '../lib/state';
 import setCSSProperty from './setCSSProperty';
 import { applyFixedPageWatermark } from './watermark';
 import type { LoadNewContent } from '../model/events';
+import { getOrigin, signHtmlUrls } from './signedUrl';
 
 const getContainer = (
   info: FixedContentInfo,
@@ -99,7 +100,11 @@ const processFixedContents = async (
         rightSide,
       };
       if (contentInfo.html) {
-        container.innerHTML = contentInfo.html;
+        // Re-sign CDN URLs with the current signature (mobile app on iOS 27+)
+        container.innerHTML = signHtmlUrls(
+          contentInfo.html,
+          contentInfo.cssURL ? getOrigin(contentInfo.cssURL) : undefined,
+        );
         applyFixedPageWatermark(container, state.config);
       }
       contentsByOrder.set(order, contentInfo);

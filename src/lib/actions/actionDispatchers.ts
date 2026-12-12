@@ -35,6 +35,7 @@ import setGapMode from './setGapMode';
 import setLinkProps from './setLinkProps';
 import setDoublePage from './setDoublePage';
 import navigateToId from './navigateToId';
+import setSignedQuery from './setSignedQuery';
 
 /**
  * List of all action dispatchers
@@ -77,6 +78,7 @@ const actionDispatchers  = {
   setGapMode,
   setLinkProps,
   setDoublePage,
+  setSignedQuery,
 };
 
 export default actionDispatchers;
