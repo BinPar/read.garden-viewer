@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -55,6 +55,8 @@
       toggleReadModeOnClick: false,
       paddingTop: 0,
       paddingBottom: 0,
+      // Local dev: enable smart pages (snap + 2 pages desktop / 1 mobile + zoom-out limit)
+      fixedSmartScroll: true,
     });
     window.readGardenSetDispatcher(window.readGardenApi.dispatch);
     window.readGardenSetState(window.readGardenApi.state);

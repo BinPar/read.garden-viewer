@@ -22,6 +22,13 @@
 
   <body></body>
   <script type="text/javascript">
+    // --- Variable de prueba para configurar el filete entre páginas (solo dev local) ---
+    const PAGE_SEPARATOR_TEST = {
+      color: '#cccccc', // gris claro, distinto del fondo para distinguirlo
+      width: 1, // grosor del filete en cambio de PÁGINA (fino)
+      pairWidth: 5, // grosor del filete en cambio de HOJA (cada 2 páginas), un poco más grueso
+    };
+
     window.readGardenApi = window.readGardenViewer({
       layoutType: 'fixed',
       initialScrollMode: 'horizontal',
@@ -42,7 +49,7 @@
       ],
       readModeMargin: {
         top: 20,
-        left: 100,
+        left: 20,
         bottom: 70,
         right: 20,
       },
@@ -55,6 +62,18 @@
       toggleReadModeOnClick: false,
       paddingTop: 0,
       paddingBottom: 0,
+      // Ajuste automático según dispositivo (ancho en móvil / alto en escritorio)
+      fixedAutoFit: true,
+      // Scroll controlado: encaja en páginas completas al desplazarse
+      fixedSmartScroll: true,
+      // Límite de zoom out: no permite alejar más allá del ajuste
+      fixedLimitZoomOut: true,
+      // Filete separador entre páginas (configurable con PAGE_SEPARATOR_TEST arriba)
+      pageSeparatorColor: PAGE_SEPARATOR_TEST.color,
+      pageSeparatorWidth: PAGE_SEPARATOR_TEST.width,
+      pageSeparatorPairWidth: PAGE_SEPARATOR_TEST.pairWidth,
+      // Barra de scroll nativa (en producción se controla con SHOW_SCROLLBARS por cliente)
+      experimental: { scrollbars: true },
     });
     window.readGardenSetDispatcher(window.readGardenApi.dispatch);
     window.readGardenSetState(window.readGardenApi.state);
