@@ -272,6 +272,12 @@ const animationController = (state: State, dispatch: DispatchAPIAction): void =>
     if (state.layout === LayoutTypes.Flow) {
       if (state.scrollMode === 'horizontal') {
         scale.target = Math.max(Math.min(widthNeededScale, heightNeededScale), 0);
+      } else {
+        // In vertical flow the margins are applied by the content wrapper area
+        // (--vertical-flow-area-*), so the content is not scaled. Without this,
+        // switching from horizontal kept its scale (< 1 in UI mode) and, being
+        // scaled from the top left corner, the text was no longer centered
+        scale.target = 1;
       }
     } else if (state.scrollMode !== 'fixed') {
       if (state.fitMode === FitMode.Height) {
